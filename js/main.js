@@ -1,130 +1,179 @@
 (() => {
-  const menuButton = document.querySelector('.menu-toggle');
-  const navigation = document.querySelector('#site-nav');
+  'use strict';
+  const one = (selector, root = document) => root.querySelector(selector);
+  const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-  if (menuButton && navigation) {
-    const closeMenu = () => {
-      navigation.classList.remove('is-open');
-      menuButton.setAttribute('aria-expanded', 'false');
-      menuButton.setAttribute('aria-label', 'Open navigation');
-    };
+  // Keep absent artwork files graceful: the CSS artwork placeholders remain visible.
+  all('.art-visual img').forEach((image) => {
+    image.addEventListener('error', () => image.classList.add('is-missing'), { once: true });
+    if (image.complete && image.naturalWidth === 0) image.classList.add('is-missing');
+  });
+
+  const menuButton = one('.menu-toggle');
+  const nav = one('.site-nav');
+  if (menuButton && nav) {
     menuButton.addEventListener('click', () => {
-      const expanded = menuButton.getAttribute('aria-expanded') === 'true';
-      menuButton.setAttribute('aria-expanded', String(!expanded));
-      menuButton.setAttribute('aria-label', expanded ? 'Open navigation' : 'Close navigation');
-      navigation.classList.toggle('is-open', !expanded);
+      const open = menuButton.getAttribute('aria-expanded') !== 'true';
+      menuButton.setAttribute('aria-expanded', String(open));
+      menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      nav.classList.toggle('is-open', open);
     });
-    navigation.addEventListener('click', (event) => {
-      if (event.target.closest('a') && window.matchMedia('(max-width: 980px)').matches) closeMenu();
-    });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && navigation.classList.contains('is-open')) {
-        closeMenu();
-        menuButton.focus();
+    nav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) {
+        nav.classList.remove('is-open');
+        menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.setAttribute('aria-label', 'Open navigation');
       }
     });
   }
 
-  // Handle any number of independent filter groups, including the shop's paired filters.
-  const filterGroups = document.querySelectorAll('[data-filter-group]');
-  const filterableCards = document.querySelectorAll('[data-collection], [data-size][data-collection]');
-  const filters = new Map();
+  // Filter controls support independent dimensions: mood + room on the gallery,
+  // and room + size in the print room.
+  const filterGroups = all('[data-filter-group]');
+  const filters = { mood: 'all', room: 'all', size: 'all' };
+  function updateFilters() {
+    const cards = all('.room-grid .art-card, .shop-grid .product-card');
+    let visible = 0;
+    cards.forEach((card) => {
+      const roomSection = card.closest('[data-room]');
+      const cardRoom = roomSection?.dataset.room || card.dataset.room || 'all';
+      const cardMoods = (card.dataset.mood || '').split(/\s+/);
+      const size = card.dataset.size || 'all';
+      const matchesRoom = filters.room === 'all' || cardRoom === filters.room || (filters.room === 'botanical' && cardRoom === 'biophilia') || (filters.room === 'landscape' && cardRoom === 'biophilia');
+      const matchesMood = filters.mood === 'all' || cardMoods.includes(filters.mood);
+      const matchesSize = filters.size === 'all' || size === filters.size;
+      const show = matchesRoom && matchesMood && matchesSize;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    all('.room-grid [data-room]').forEach((room) => {
+      const hasVisible = all('.art-card', room).some((card) => !card.hidden);
+      room.hidden = !hasVisible;
+    });
+    const empty = one('[data-empty-state]');
+    if (empty) empty.hidden = visible > 0;
+    const result = one('.oracle-result');
+    if (result && filters.mood !== 'all') {
+      const names = { grounded: 'Grounded & Earthy', restorative: 'Restorative & Alive', contemplative: 'Contemplative & Deep', playful: 'Playful & Spontaneous' };
+      result.textContent = `A few works for ${names[filters.mood] || 'this moment'}. Follow the one that holds your attention.`;
+    } else if (result) result.textContent = 'Take your time. Begin anywhere.';
+  }
   filterGroups.forEach((group) => {
-    filters.set(group.dataset.filterGroup, 'all');
-    group.querySelectorAll('[data-filter-value]').forEach((button) => {
-      button.addEventListener('click', () => {
-        filters.set(group.dataset.filterGroup, button.dataset.filterValue);
-        group.querySelectorAll('[data-filter-value]').forEach((item) => {
-          const selected = item === button;
-          item.classList.toggle('is-active', selected);
-          item.setAttribute('aria-pressed', String(selected));
-        });
-        updateFilteredCards();
+    group.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-filter-value]');
+      if (!button) return;
+      const kind = group.dataset.filterGroup;
+      filters[kind] = button.dataset.filterValue;
+      all('[data-filter-value]', group).forEach((item) => {
+        const active = item === button;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-pressed', String(active));
       });
+      updateFilters();
     });
   });
 
-  function updateFilteredCards() {
-    let visibleCount = 0;
-    filterableCards.forEach((card) => {
-      const collection = filters.get('collection') || 'all';
-      const size = filters.get('size') || 'all';
-      const matchesCollection = collection === 'all' || card.dataset.collection === collection;
-      const matchesSize = size === 'all' || card.dataset.size === size;
-      card.hidden = !(matchesCollection && matchesSize);
-      if (!card.hidden) visibleCount += 1;
-    });
-    document.querySelectorAll('[data-empty-state]').forEach((message) => {
-      message.hidden = visibleCount !== 0;
+  const breatheButton = one('.breathe-toggle');
+  const focusChamber = one('.focus-chamber');
+  if (breatheButton && focusChamber) {
+    breatheButton.addEventListener('click', () => {
+      const active = breatheButton.getAttribute('aria-pressed') !== 'true';
+      breatheButton.setAttribute('aria-pressed', String(active));
+      breatheButton.textContent = active ? 'Return to the gallery' : 'Pause & Breathe With This Piece';
+      focusChamber.classList.toggle('is-breathing', active);
+      const instruction = one('.breath-instruction', focusChamber);
+      if (instruction) instruction.textContent = active ? 'Inhale 4 · hold 7 · exhale 8' : 'A gentle 4 · 7 · 8 breathing rhythm';
     });
   }
 
-  // Missing image assets retain their mat-board frame and show a quiet placeholder.
-  document.querySelectorAll('.art-image-frame img').forEach((image) => {
-    const markMissing = () => image.closest('.art-image-frame')?.classList.add('is-missing');
-    if (image.complete && image.naturalWidth === 0) markMissing();
-    image.addEventListener('error', markMissing, { once: true });
-  });
+  // The continuous ink stroke draws in proportion to page scroll.
+  const divider = one('.line-divider');
+  const stroke = one('.ink-line path');
+  if (divider && stroke) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      stroke.style.strokeDashoffset = '0';
+    } else {
+      const drawStroke = () => {
+        const rect = divider.getBoundingClientRect();
+        const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - rect.top) / (rect.height + window.innerHeight * 0.55)));
+        stroke.style.strokeDashoffset = String(1 - progress);
+        divider.classList.toggle('is-drawn', progress > 0.96);
+      };
+      window.addEventListener('scroll', drawStroke, { passive: true });
+      window.addEventListener('resize', drawStroke);
+      drawStroke();
+    }
+  }
 
-  let previousFocus = null;
-  const closeLightbox = () => {
-    const lightbox = document.querySelector('.lightbox');
-    if (!lightbox) return;
-    lightbox.remove();
-    document.body.style.overflow = '';
-    previousFocus?.focus();
-    previousFocus = null;
-  };
-
-  document.querySelectorAll('[data-lightbox]').forEach((trigger) => {
-    trigger.addEventListener('click', () => {
-      const sourceImage = trigger.querySelector('img');
-      if (!sourceImage || !sourceImage.complete || sourceImage.naturalWidth === 0) return;
-      closeLightbox();
-      previousFocus = trigger;
-      const lightbox = document.createElement('section');
-      lightbox.className = 'lightbox';
-      lightbox.setAttribute('role', 'dialog');
-      lightbox.setAttribute('aria-modal', 'true');
-      lightbox.setAttribute('aria-labelledby', 'lightbox-title');
-      const imageWrap = document.createElement('div');
-      imageWrap.className = 'lightbox-image-wrap';
-      const enlargedImage = document.createElement('img');
-      enlargedImage.src = trigger.dataset.full || sourceImage.currentSrc || sourceImage.src;
-      enlargedImage.alt = sourceImage.alt;
-      imageWrap.append(enlargedImage);
-      const copy = document.createElement('div');
-      copy.className = 'lightbox-copy';
-      const eyebrow = document.createElement('p');
-      eyebrow.className = 'eyebrow';
-      eyebrow.textContent = 'A closer look';
-      const heading = document.createElement('h2');
-      heading.id = 'lightbox-title';
-      heading.textContent = trigger.dataset.title || sourceImage.alt || 'Artwork';
-      const dimensions = document.createElement('p');
-      dimensions.className = 'dimensions';
-      dimensions.textContent = trigger.dataset.medium || trigger.dataset.dimensions || '';
-      const story = document.createElement('p');
-      story.className = 'story';
-      story.textContent = trigger.dataset.story || '';
-      copy.append(eyebrow, heading, dimensions, story);
-      const closeButton = document.createElement('button');
-      closeButton.type = 'button';
-      closeButton.className = 'lightbox-close';
-      closeButton.setAttribute('aria-label', 'Close image');
-      closeButton.textContent = '×';
-      closeButton.addEventListener('click', closeLightbox);
-      lightbox.addEventListener('click', (event) => {
-        if (event.target === lightbox) closeLightbox();
-      });
-      lightbox.append(imageWrap, copy, closeButton);
-      document.body.append(lightbox);
-      document.body.style.overflow = 'hidden';
-      closeButton.focus();
+  all('.grain-button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const card = button.closest('.herbarium-card');
+      const active = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(active));
+      button.textContent = active ? 'Paper grain inspected ✓' : 'Inspect Paper Grain ⊕';
+      card?.classList.toggle('is-grain', active);
     });
   });
 
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeLightbox();
+  all('.turn-button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const card = button.closest('.product-card');
+      const flipped = card?.classList.toggle('is-flipped') || false;
+      all('.turn-button', card).forEach((control) => control.setAttribute('aria-pressed', String(flipped)));
+    });
   });
+
+  // Accessible artwork lightbox with Escape and backdrop dismissal.
+  const lightboxTriggers = all('[data-lightbox]');
+  if (lightboxTriggers.length) {
+    const modal = document.createElement('div');
+    modal.className = 'lightbox';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Artwork detail');
+    modal.innerHTML = '<div class="lightbox-dialog"><button class="lightbox-close" type="button" aria-label="Close artwork detail">×</button><img class="lightbox-image" alt=""><div class="lightbox-copy"><p class="eyebrow"></p><h2></h2><p class="lightbox-medium"></p><p class="lightbox-story"></p></div></div>';
+    document.body.append(modal);
+    const closeButton = one('.lightbox-close', modal);
+    const lightboxImage = one('.lightbox-image', modal);
+    let previousFocus = null;
+    function closeLightbox() {
+      modal.classList.remove('is-open');
+      document.body.classList.remove('body-locked');
+      if (previousFocus) previousFocus.focus();
+    }
+    lightboxTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const source = one('img', trigger);
+        if (!source) return;
+        previousFocus = trigger;
+        lightboxImage.src = source.currentSrc || source.src;
+        lightboxImage.alt = source.alt;
+        one('.lightbox-copy .eyebrow', modal).textContent = trigger.dataset.medium || 'Original artwork';
+        one('.lightbox-copy h2', modal).textContent = trigger.dataset.title || source.alt;
+        one('.lightbox-medium', modal).textContent = trigger.dataset.medium || '';
+        one('.lightbox-story', modal).textContent = trigger.dataset.story || '';
+        modal.classList.add('is-open');
+        document.body.classList.add('body-locked');
+        closeButton.focus();
+      });
+    });
+    closeButton.addEventListener('click', closeLightbox);
+    modal.addEventListener('click', (event) => { if (event.target === modal) closeLightbox(); });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && modal.classList.contains('is-open')) closeLightbox();
+    });
+  }
+
+  const letterForm = one('.letter-form');
+  if (letterForm) {
+    letterForm.addEventListener('submit', () => {
+      const seal = one('.wax-seal', letterForm);
+      if (seal) {
+        seal.classList.add('is-sealing');
+        const label = one('.form-note', letterForm);
+        if (label) label.textContent = 'Your letter is sealed and on its way.';
+      }
+    });
+  }
 })();
