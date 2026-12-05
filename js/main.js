@@ -3,6 +3,11 @@
   const navigation = document.querySelector('#site-nav');
 
   if (menuButton && navigation) {
+    const closeMenu = () => {
+      navigation.classList.remove('is-open');
+      menuButton.setAttribute('aria-expanded', 'false');
+      menuButton.setAttribute('aria-label', 'Open navigation');
+    };
     menuButton.addEventListener('click', () => {
       const expanded = menuButton.getAttribute('aria-expanded') === 'true';
       menuButton.setAttribute('aria-expanded', String(!expanded));
@@ -10,45 +15,51 @@
       navigation.classList.toggle('is-open', !expanded);
     });
     navigation.addEventListener('click', (event) => {
-      if (event.target.closest('a') && window.matchMedia('(max-width: 900px)').matches) {
-        navigation.classList.remove('is-open');
-        menuButton.setAttribute('aria-expanded', 'false');
-        menuButton.setAttribute('aria-label', 'Open navigation');
-      }
+      if (event.target.closest('a') && window.matchMedia('(max-width: 980px)').matches) closeMenu();
     });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && navigation.classList.contains('is-open')) {
-        navigation.classList.remove('is-open');
-        menuButton.setAttribute('aria-expanded', 'false');
-        menuButton.setAttribute('aria-label', 'Open navigation');
+        closeMenu();
         menuButton.focus();
       }
     });
   }
 
-  const filterButtons = document.querySelectorAll('[data-size-filter]');
-  const filterableCards = document.querySelectorAll('[data-size]');
-  filterButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const size = button.dataset.sizeFilter;
-      filterButtons.forEach((item) => {
-        const selected = item === button;
-        item.classList.toggle('is-active', selected);
-        item.setAttribute('aria-pressed', String(selected));
-      });
-      let visibleCount = 0;
-      filterableCards.forEach((card) => {
-        const visible = size === 'all' || card.dataset.size === size;
-        card.hidden = !visible;
-        if (visible) visibleCount += 1;
-      });
-      document.querySelectorAll('[data-empty-state]').forEach((message) => {
-        message.hidden = visibleCount !== 0;
+  // Handle any number of independent filter groups, including the shop's paired filters.
+  const filterGroups = document.querySelectorAll('[data-filter-group]');
+  const filterableCards = document.querySelectorAll('[data-collection], [data-size][data-collection]');
+  const filters = new Map();
+  filterGroups.forEach((group) => {
+    filters.set(group.dataset.filterGroup, 'all');
+    group.querySelectorAll('[data-filter-value]').forEach((button) => {
+      button.addEventListener('click', () => {
+        filters.set(group.dataset.filterGroup, button.dataset.filterValue);
+        group.querySelectorAll('[data-filter-value]').forEach((item) => {
+          const selected = item === button;
+          item.classList.toggle('is-active', selected);
+          item.setAttribute('aria-pressed', String(selected));
+        });
+        updateFilteredCards();
       });
     });
   });
 
-  // Keep the mat-board frame intact when a not-yet-uploaded image is unavailable.
+  function updateFilteredCards() {
+    let visibleCount = 0;
+    filterableCards.forEach((card) => {
+      const collection = filters.get('collection') || 'all';
+      const size = filters.get('size') || 'all';
+      const matchesCollection = collection === 'all' || card.dataset.collection === collection;
+      const matchesSize = size === 'all' || card.dataset.size === size;
+      card.hidden = !(matchesCollection && matchesSize);
+      if (!card.hidden) visibleCount += 1;
+    });
+    document.querySelectorAll('[data-empty-state]').forEach((message) => {
+      message.hidden = visibleCount !== 0;
+    });
+  }
+
+  // Missing image assets retain their mat-board frame and show a quiet placeholder.
   document.querySelectorAll('.art-image-frame img').forEach((image) => {
     const markMissing = () => image.closest('.art-image-frame')?.classList.add('is-missing');
     if (image.complete && image.naturalWidth === 0) markMissing();
@@ -68,10 +79,9 @@
   document.querySelectorAll('[data-lightbox]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
       const sourceImage = trigger.querySelector('img');
-      if (!sourceImage || sourceImage.classList.contains('is-missing') || !sourceImage.complete || sourceImage.naturalWidth === 0) return;
+      if (!sourceImage || !sourceImage.complete || sourceImage.naturalWidth === 0) return;
       closeLightbox();
       previousFocus = trigger;
-      const title = trigger.dataset.title || sourceImage.alt || 'Artwork';
       const lightbox = document.createElement('section');
       lightbox.className = 'lightbox';
       lightbox.setAttribute('role', 'dialog');
@@ -90,10 +100,10 @@
       eyebrow.textContent = 'A closer look';
       const heading = document.createElement('h2');
       heading.id = 'lightbox-title';
-      heading.textContent = title;
+      heading.textContent = trigger.dataset.title || sourceImage.alt || 'Artwork';
       const dimensions = document.createElement('p');
       dimensions.className = 'dimensions';
-      dimensions.textContent = trigger.dataset.dimensions || '';
+      dimensions.textContent = trigger.dataset.medium || trigger.dataset.dimensions || '';
       const story = document.createElement('p');
       story.className = 'story';
       story.textContent = trigger.dataset.story || '';

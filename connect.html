@@ -5,37 +5,18 @@
   <meta name="description" content="Contact Pune-based artist Janki Vyas about original paintings, commissions, and studio notes."><meta name="theme-color" content="#F6F3EC">
   <title>Connect | Janki Vyas · Art Folio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css"><script src="js/main.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header"><a class="wordmark" href="index.html">Janki Vyas <span>· Art Folio</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation"><span></span><span></span><span></span></button>
-    <nav id="site-nav" class="site-nav" aria-label="Main navigation"><a href="index.html">Gallery</a><a href="sketchbook.html">Sketchbook</a><a href="shop.html">Shop</a><a href="about.html">About</a><a href="connect.html" aria-current="page">Connect</a><a class="main-portfolio-link" href="https://jankivyas.github.io/">← Main Portfolio</a></nav>
-  </header>
+  <header class="site-header"><a class="wordmark" href="index.html">Janki Vyas <span>· Art Folio</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation"><span></span><span></span><span></span></button><nav id="site-nav" class="site-nav" aria-label="Main navigation"><a href="index.html">Gallery</a><a href="sketchbook.html">Sketchbook</a><a href="shop.html">Shop</a><a href="about.html">About</a><a href="connect.html" aria-current="page">Connect</a><a class="main-portfolio-link" href="https://jankivyas.github.io/">← Main Portfolio</a></nav></header>
   <main id="main">
     <section class="page-hero"><p class="eyebrow">A note is always welcome</p><h1>Let’s <em>connect.</em></h1><p>Ask about a painting, share a thought, or leave your email for an occasional, unhurried note from the studio.</p></section>
-    <section class="section connect-layout">
-      <div class="form-panel"><p class="eyebrow">Artwork, commissions, or hello</p><h2>Send an inquiry</h2>
-        <form class="contact-form" name="art-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-          <input type="hidden" name="form-name" value="art-inquiry">
-          <p class="visually-hidden"><label>Leave this field empty: <input name="bot-field"></label></p>
-          <label for="name">Your name</label><input id="name" name="name" autocomplete="name" required>
-          <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required>
-          <label for="subject">What are you writing about?</label><select id="subject" name="subject"><option>Artwork enquiry</option><option>Commission</option><option>Collaboration</option><option>Something else</option></select>
-          <label for="message">Your message</label><textarea id="message" name="message" rows="5" required></textarea>
-          <button class="button" type="submit">Send inquiry <span aria-hidden="true">→</span></button>
-        </form>
-      </div>
-      <aside class="connect-aside">
-        <div class="dm-card"><p class="eyebrow">The quickest hello</p><h2>Find me on Instagram</h2><p>For questions about available work or a quick studio chat, send me a direct message.</p><a class="button" href="https://ig.me/m/YOUR_INSTAGRAM_HANDLE" target="_blank" rel="noopener noreferrer">Send an Instagram DM <span aria-hidden="true">↗</span></a></div>
-        <div class="newsletter-card"><p class="eyebrow">An occasional letter</p><h2>Notes from the studio</h2><p>New work, small observations, and a little color in your inbox. Only when there’s something worth sharing.</p>
-          <form class="newsletter-form" name="studio-notes" method="POST" data-netlify="true"><input type="hidden" name="form-name" value="studio-notes"><label for="newsletter-email">Your email address</label><div class="newsletter-row"><input id="newsletter-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required><button class="button button-small" type="submit">Sign me up</button></div></form>
-          <p class="fine-print">A simple signup form; you can unsubscribe whenever you like.</p>
-        </div>
-      </aside>
-    </section>
+    <section class="section connect-layout"><div class="form-panel"><p class="eyebrow">Artwork, commissions, or hello</p><h2>Send an inquiry</h2>
+      <form class="contact-form" name="art-inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="art-inquiry"><p class="visually-hidden"><label>Leave this field empty: <input name="bot-field"></label></p><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required><label for="subject">What are you writing about?</label><select id="subject" name="subject"><option>Artwork enquiry</option><option>Commission</option><option>Collaboration</option><option>Something else</option></select><label for="message">Your message</label><textarea id="message" name="message" rows="5" required></textarea><button class="button" type="submit">Send inquiry <span aria-hidden="true">→</span></button></form>
+    </div><aside class="connect-aside"><div class="dm-card"><p class="eyebrow">The quickest hello</p><h2>Find me on Instagram</h2><p>For questions about available work or a quick studio chat, send me a direct message.</p><a class="button" href="https://ig.me/m/YOUR_INSTAGRAM_HANDLE" target="_blank" rel="noopener noreferrer">Send an Instagram DM <span aria-hidden="true">↗</span></a></div><div class="newsletter-card"><p class="eyebrow">An occasional letter</p><h2>Notes from the studio</h2><p>New work, small observations, and a little color in your inbox. Only when there’s something worth sharing.</p><form class="newsletter-form" name="studio-notes" method="POST" data-netlify="true"><input type="hidden" name="form-name" value="studio-notes"><label for="newsletter-email">Your email address</label><div class="newsletter-row"><input id="newsletter-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required><button class="button button-small" type="submit">Sign me up</button></div></form><p class="fine-print">A simple signup form; you can unsubscribe whenever you like.</p></div></aside></section>
   </main>
-  <footer class="site-footer"><span>© 2026 Janki Vyas · Handmade Originals</span><div><a href="https://ig.me/m/YOUR_INSTAGRAM_HANDLE" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://jankivyas.github.io/">Main Portfolio ↗</a></div></footer>
+  <footer class="site-footer"><div class="footer-signature">Janki Vyas</div><p class="footer-note">quiet studies in color, line &amp; stillness · Pune</p><div class="footer-bottom"><span>© 2026 Janki Vyas · Handmade Originals</span><div><a href="https://ig.me/m/YOUR_INSTAGRAM_HANDLE" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://jankivyas.github.io/">Main Portfolio ↗</a></div></div></footer>
 </body>
 </html>

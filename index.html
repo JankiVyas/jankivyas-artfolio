@@ -1,73 +1,46 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A quiet, curated collection of original artwork by Pune-based artist Janki Vyas.">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore four mood-led collections of original paintings and drawings by Pune-based artist Janki Vyas.">
   <meta name="theme-color" content="#F6F3EC">
   <title>Gallery | Janki Vyas · Art Folio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><script src="js/main.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <a class="wordmark" href="index.html">Janki Vyas <span>· Art Folio</span></a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation"><span></span><span></span><span></span></button>
-    <nav id="site-nav" class="site-nav" aria-label="Main navigation">
-      <a href="index.html" aria-current="page">Gallery</a><a href="sketchbook.html">Sketchbook</a><a href="shop.html">Shop</a><a href="about.html">About</a><a href="connect.html">Connect</a>
-      <a class="main-portfolio-link" href="https://jankivyas.github.io/">← Main Portfolio</a>
-    </nav>
+  <header class="site-header"><a class="wordmark" href="index.html">Janki Vyas <span>· Art Folio</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation"><span></span><span></span><span></span></button>
+    <nav id="site-nav" class="site-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">Gallery</a><a href="sketchbook.html">Sketchbook</a><a href="shop.html">Shop</a><a href="about.html">About</a><a href="connect.html">Connect</a><a class="main-portfolio-link" href="https://jankivyas.github.io/">← Main Portfolio</a></nav>
   </header>
   <main id="main">
-    <section class="hero">
-      <p class="eyebrow">A small collection of originals · Pune, India</p>
-      <h1>Finding the extraordinary<br>in the <em>everyday.</em></h1>
-      <p class="hero-copy">Watercolor, gouache, and gentle observations from a life spent making things by hand.</p>
-      <a class="text-link" href="#gallery">Wander through the gallery <span aria-hidden="true">↓</span></a>
-    </section>
-    <section class="section" id="gallery" aria-labelledby="gallery-title">
-      <div class="section-heading"><div><p class="eyebrow">A few things I’ve made</p><h2 id="gallery-title">Selected works</h2></div><p class="section-note">Each piece begins with a moment worth keeping.</p></div>
-      <div class="filter-bar" role="group" aria-label="Filter artwork by size">
-        <button class="filter-button is-active" type="button" data-size-filter="all" aria-pressed="true">All</button>
-        <button class="filter-button" type="button" data-size-filter="A5" aria-pressed="false">A5</button>
-        <button class="filter-button" type="button" data-size-filter="A4" aria-pressed="false">A4</button>
-        <button class="filter-button" type="button" data-size-filter="A3" aria-pressed="false">A3</button>
+    <section class="hero"><p class="eyebrow">A small collection of originals · Pune, India</p><h1>Finding the extraordinary<br>in the <em>everyday.</em></h1><p class="hero-copy">Paintings and drawings made slowly, in response to the colors, forms, and quiet moments around me.</p><p class="hand-note">painted slowly in Pune</p></section>
+    <section class="section" aria-labelledby="gallery-title">
+      <div class="section-heading"><div><p class="eyebrow">A few things I’ve made</p><h2 id="gallery-title">Browse the collections</h2></div><p class="section-note">Each piece begins with a moment worth keeping.</p></div>
+      <div class="filter-bar" role="group" aria-label="Filter by collection" data-filter-group="collection">
+        <button class="filter-button is-active" type="button" data-filter-value="all" aria-pressed="true">All Works</button>
+        <button class="filter-button" type="button" data-filter-value="quiet-landscapes" aria-pressed="false">Quiet Landscapes</button>
+        <button class="filter-button" type="button" data-filter-value="botanicals-nature" aria-pressed="false">Botanicals &amp; Nature</button>
+        <button class="filter-button" type="button" data-filter-value="ink-charcoal-line" aria-pressed="false">Ink, Charcoal &amp; Line</button>
+        <button class="filter-button" type="button" data-filter-value="abstract-color-play" aria-pressed="false">Abstract &amp; Color Play</button>
       </div>
-      <div class="art-grid">
-        <article class="art-card" data-size="A5">
-          <button class="art-image-frame" type="button" data-lightbox data-title="Morning Mist" data-dimensions="A5 · 14.8 × 21 cm" data-story="A quiet morning, held in washes of blue and soft green." aria-label="View Morning Mist">
-            <img src="images/gallery/morning-mist.webp" alt="Watercolor landscape in the soft colors of morning mist" loading="lazy">
-          </button>
-          <div class="art-caption"><h3>Morning Mist</h3><p>Watercolor · A5 · 2025</p></div>
-        </article>
-        <article class="art-card" data-size="A4">
-          <button class="art-image-frame" type="button" data-lightbox data-title="Garden Study" data-dimensions="A4 · 21 × 29.7 cm" data-story="A little study of the leaves and light that gather around my studio." aria-label="View Garden Study">
-            <img src="images/gallery/garden-study.webp" alt="Botanical watercolor study inspired by a garden" loading="lazy">
-          </button>
-          <div class="art-caption"><h3>Garden Study</h3><p>Watercolor & gouache · A4 · 2025</p></div>
-        </article>
-        <article class="art-card" data-size="A3">
-          <button class="art-image-frame" type="button" data-lightbox data-title="Quiet Light" data-dimensions="A3 · 29.7 × 42 cm" data-story="An afternoon scene painted slowly, as the light moved across the room." aria-label="View Quiet Light">
-            <img src="images/gallery/quiet-light.webp" alt="Original painting of afternoon light" loading="lazy">
-          </button>
-          <div class="art-caption"><h3>Quiet Light</h3><p>Watercolor · A3 · 2024</p></div>
-        </article>
-        <article class="art-card" data-size="A5">
-          <button class="art-image-frame" type="button" data-lightbox data-title="Monsoon Notes" data-dimensions="A5 · 14.8 × 21 cm" data-story="A small color note from the first rain-washed days of the season." aria-label="View Monsoon Notes">
-            <img src="images/gallery/monsoon-notes.webp" alt="Small watercolor study of a monsoon day" loading="lazy">
-          </button>
-          <div class="art-caption"><h3>Monsoon Notes</h3><p>Gouache · A5 · 2025</p></div>
-        </article>
+      <div class="art-grid gallery-grid">
+        <article class="art-card" data-collection="quiet-landscapes" data-size="A3"><button class="art-image-frame" type="button" data-lightbox data-title="The Long Way Home" data-medium="Acrylic & gouache on paper · A3" data-story="A familiar hillside at the last warm hour of the day." aria-label="View The Long Way Home"><img src="images/gallery/long-way-home.webp" alt="Acrylic and gouache landscape, The Long Way Home" loading="lazy"></button><div class="art-caption"><h3>The Long Way Home</h3><p>Acrylic &amp; gouache · A3</p><p class="story-note">A familiar hillside at the last warm hour of the day.</p></div></article>
+        <article class="art-card" data-collection="quiet-landscapes" data-size="A3"><button class="art-image-frame" type="button" data-lightbox data-title="Monsoon Ridge" data-medium="Gouache on paper · A3" data-story="Clouds gather over the hills, softening every edge." aria-label="View Monsoon Ridge"><img src="images/gallery/monsoon-ridge.webp" alt="Gouache landscape of hills before the monsoon" loading="lazy"></button><div class="art-caption"><h3>Monsoon Ridge</h3><p>Gouache on paper · A3</p><p class="story-note">Clouds gather over the hills, softening every edge.</p></div></article>
+        <article class="art-card" data-collection="botanicals-nature" data-size="A5"><button class="art-image-frame" type="button" data-lightbox data-title="A Marigold Morning" data-medium="Watercolor & color pencil · A5" data-story="A marigold leaning toward the light on my studio windowsill." aria-label="View A Marigold Morning"><img src="images/gallery/marigold-morning.webp" alt="Watercolor and color pencil marigold study" loading="lazy"></button><div class="art-caption"><h3>A Marigold Morning</h3><p>Watercolor &amp; color pencil · A5</p><p class="story-note">A marigold leaning toward the light on my studio windowsill.</p></div></article>
+        <article class="art-card" data-collection="botanicals-nature" data-size="A5"><button class="art-image-frame" type="button" data-lightbox data-title="Fern, After Rain" data-medium="Watercolor on paper · A5" data-story="The small bright greens that appear after a Pune shower." aria-label="View Fern, After Rain"><img src="images/gallery/fern-after-rain.webp" alt="Watercolor painting of a fern after rain" loading="lazy"></button><div class="art-caption"><h3>Fern, After Rain</h3><p>Watercolor · A5</p><p class="story-note">The small bright greens that appear after a Pune shower.</p></div></article>
+        <article class="art-card" data-collection="ink-charcoal-line" data-size="A3"><button class="art-image-frame" type="button" data-lightbox data-title="Still Life in Charcoal" data-medium="Charcoal on paper · A3" data-story="A study of the quiet shapes made by a bowl, a cloth, and window light." aria-label="View Still Life in Charcoal"><img src="images/gallery/still-life-charcoal.webp" alt="Charcoal still life drawing" loading="lazy"></button><div class="art-caption"><h3>Still Life in Charcoal</h3><p>Charcoal on paper · A3</p><p class="story-note">A bowl, a folded cloth, and window light.</p></div></article>
+        <article class="art-card" data-collection="ink-charcoal-line" data-size="A4"><button class="art-image-frame" type="button" data-lightbox data-title="The Patient Banyan" data-medium="Ink drawing · A4" data-story="One slow line at a time, following the old tree's generous branches." aria-label="View The Patient Banyan"><img src="images/gallery/patient-banyan.webp" alt="Ink drawing of a banyan tree" loading="lazy"></button><div class="art-caption"><h3>The Patient Banyan</h3><p>Ink drawing · A4</p><p class="story-note">One slow line at a time, following generous branches.</p></div></article>
+        <article class="art-card" data-collection="ink-charcoal-line" data-size="A5"><button class="art-image-frame" type="button" data-lightbox data-title="Small Orbit" data-medium="Ink mandala · A5" data-story="A tiny, meditative pattern that grew outward from a single dot." aria-label="View Small Orbit"><img src="images/gallery/small-orbit.webp" alt="Hand-drawn ink mandala" loading="lazy"></button><div class="art-caption"><h3>Small Orbit</h3><p>Ink mandala · A5</p><p class="story-note">A meditative pattern grown outward from one dot.</p></div></article>
+        <article class="art-card" data-collection="abstract-color-play" data-size="A4"><button class="art-image-frame" type="button" data-lightbox data-title="A Place for Blue" data-medium="Acrylic on paper · A4" data-story="A little room for blue, with no plan for what it should become." aria-label="View A Place for Blue"><img src="images/gallery/place-for-blue.webp" alt="Abstract acrylic painting in blue and earth tones" loading="lazy"></button><div class="art-caption"><h3>A Place for Blue</h3><p>Acrylic on paper · A4</p><p class="story-note">A little room for blue, with no plan for what it should become.</p></div></article>
+        <article class="art-card" data-collection="abstract-color-play" data-size="A4"><button class="art-image-frame" type="button" data-lightbox data-title="Saffron & Sky" data-medium="Color pencil study · A4" data-story="A bright color conversation between warm saffron and open sky." aria-label="View Saffron and Sky"><img src="images/gallery/saffron-sky.webp" alt="Vibrant color pencil abstract study" loading="lazy"></button><div class="art-caption"><h3>Saffron &amp; Sky</h3><p>Color pencil study · A4</p><p class="story-note">A bright conversation between warm saffron and open sky.</p></div></article>
       </div>
-      <p class="empty-state" data-empty-state hidden>No works in this size just now. Try another filter.</p>
+      <p class="empty-state" data-empty-state hidden>No works in this collection just now. Try another collection.</p>
       <div class="section-end"><a class="text-link" href="shop.html">See originals available to collect <span aria-hidden="true">→</span></a></div>
     </section>
-    <section class="studio-note"><p class="eyebrow">A note from the studio</p><p>“I’m learning to look a little longer, and to let the colors tell me where to go.”</p><a href="sketchbook.html" class="text-link">Visit the sketchbook <span aria-hidden="true">→</span></a></section>
+    <section class="studio-note"><p class="eyebrow">A note from the studio</p><p>“A little looking, a little listening, and then the page begins to answer.”</p><a href="sketchbook.html" class="text-link">Wander through the sketchbook <span aria-hidden="true">→</span></a></section>
   </main>
-  <footer class="site-footer"><span>© 2026 Janki Vyas · Handmade Originals</span><div><a href="https://ig.me/m/YOUR_INSTAGRAM_HANDLE" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://jankivyas.github.io/">Main Portfolio ↗</a></div></footer>
+  <footer class="site-footer"><div class="footer-signature">Janki Vyas</div><p class="footer-note">quiet studies in color, line &amp; stillness · Pune</p><div class="footer-bottom"><span>© 2026 Janki Vyas · Handmade Originals</span><div><a href="https://ig.me/m/YOUR_INSTAGRAM_HANDLE" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://jankivyas.github.io/">Main Portfolio ↗</a></div></div></footer>
 </body>
 </html>
