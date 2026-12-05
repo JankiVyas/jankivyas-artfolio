@@ -3,12 +3,6 @@
   const one = (selector, root = document) => root.querySelector(selector);
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-  // Keep absent artwork files graceful: the CSS artwork placeholders remain visible.
-  all('.art-visual img').forEach((image) => {
-    image.addEventListener('error', () => image.classList.add('is-missing'), { once: true });
-    if (image.complete && image.naturalWidth === 0) image.classList.add('is-missing');
-  });
-
   const menuButton = one('.menu-toggle');
   const nav = one('.site-nav');
   if (menuButton && nav) {
@@ -27,48 +21,74 @@
     });
   }
 
-  // Filter controls support independent dimensions: mood + room on the gallery,
-  // and room + size in the print room.
-  const filterGroups = all('[data-filter-group]');
-  const filters = { mood: 'all', room: 'all', size: 'all' };
+  const filters = { mood: 'all', room: 'all' };
+  const moodCopy = {
+    all: { title: 'Visual Grounding & Breath', medium: 'Ink on archival paper · 30 × 30 cm', reflection: 'A steady center can make room for everything that moves around it.', result: 'Take your time. Begin anywhere.' },
+    grounded: { title: 'Grounded & Earthy', medium: 'Earth pigments & ink · 24 × 30 cm', reflection: 'Find a little steadiness in the warmth of the earth and the forms that grow from it.', result: 'A few works for Grounded & Earthy. Follow the one that holds your attention.' },
+    restorative: { title: 'Restorative & Alive', medium: 'Watercolor on archival paper · A5', reflection: 'A small reminder that life keeps opening, often in its own unhurried time.', result: 'A few works for Restorative & Alive. Follow the one that holds your attention.' },
+    contemplative: { title: 'Contemplative & Deep', medium: 'Fine ink study · 30 × 30 cm', reflection: 'Let the quiet repetition of a line invite you a little further inward.', result: 'A few works for Contemplative & Deep. Follow the one that holds your attention.' },
+    playful: { title: 'Playful & Spontaneous', medium: 'Ink & color study · 21 × 29 cm', reflection: 'There is room here for the unexpected mark, and for delight in what follows.', result: 'A few works for Playful & Spontaneous. Follow the one that holds your attention.' }
+  };
   function updateFilters() {
-    const cards = all('.room-grid .art-card, .shop-grid .product-card');
     let visible = 0;
-    cards.forEach((card) => {
-      const roomSection = card.closest('[data-room]');
-      const cardRoom = roomSection?.dataset.room || card.dataset.room || 'all';
-      const cardMoods = (card.dataset.mood || '').split(/\s+/);
-      const size = card.dataset.size || 'all';
-      const matchesRoom = filters.room === 'all' || cardRoom === filters.room || (filters.room === 'botanical' && cardRoom === 'biophilia') || (filters.room === 'landscape' && cardRoom === 'biophilia');
-      const matchesMood = filters.mood === 'all' || cardMoods.includes(filters.mood);
-      const matchesSize = filters.size === 'all' || size === filters.size;
-      const show = matchesRoom && matchesMood && matchesSize;
-      card.hidden = !show;
-      if (show) visible += 1;
-    });
-    all('.room-grid [data-room]').forEach((room) => {
-      const hasVisible = all('.art-card', room).some((card) => !card.hidden);
+    all('.room').forEach((room) => {
+      const roomCards = all('.art-card', room);
+      let matchingIndex = 0;
+      roomCards.forEach((card) => {
+        const moods = (card.dataset.mood || '').split(/\s+/);
+        const matchesMood = filters.mood === 'all' || moods.includes(filters.mood);
+        const matchesRoom = filters.room === 'all' || room.dataset.room === filters.room;
+        const inInitialSet = matchingIndex < 4;
+        if (matchesMood && matchesRoom) matchingIndex += 1;
+        const showMore = room.classList.contains('is-expanded');
+        const show = matchesMood && matchesRoom && (inInitialSet || showMore);
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+      const hasVisible = roomCards.some((card) => !card.hidden);
       room.hidden = !hasVisible;
+      const toggle = one('.room-toggle', room);
+      if (toggle) {
+        const matchingCount = roomCards.filter((card) => filters.mood === 'all' || (card.dataset.mood || '').split(/\s+/).includes(filters.mood)).length;
+        toggle.hidden = matchingCount <= 4 || (filters.room !== 'all' && filters.room !== room.dataset.room);
+      }
     });
     const empty = one('[data-empty-state]');
     if (empty) empty.hidden = visible > 0;
     const result = one('.oracle-result');
-    if (result && filters.mood !== 'all') {
-      const names = { grounded: 'Grounded & Earthy', restorative: 'Restorative & Alive', contemplative: 'Contemplative & Deep', playful: 'Playful & Spontaneous' };
-      result.textContent = `A few works for ${names[filters.mood] || 'this moment'}. Follow the one that holds your attention.`;
-    } else if (result) result.textContent = 'Take your time. Begin anywhere.';
+    if (result) result.textContent = moodCopy[filters.mood]?.result || moodCopy.all.result;
+    const focus = moodCopy[filters.mood] || moodCopy.all;
+    const focusTitle = one('#focus-title');
+    const focusMedium = one('.focus-medium');
+    const focusReflection = one('.focus-reflection');
+    if (focusTitle) focusTitle.textContent = focus.title;
+    if (focusMedium) focusMedium.textContent = focus.medium;
+    if (focusReflection) focusReflection.textContent = focus.reflection;
   }
-  filterGroups.forEach((group) => {
+  all('[data-filter-group]').forEach((group) => {
     group.addEventListener('click', (event) => {
       const button = event.target.closest('[data-filter-value]');
       if (!button) return;
       const kind = group.dataset.filterGroup;
+      if (!(kind in filters)) return;
       filters[kind] = button.dataset.filterValue;
       all('[data-filter-value]', group).forEach((item) => {
         const active = item === button;
         item.classList.toggle('is-active', active);
         item.setAttribute('aria-pressed', String(active));
       });
+      all('.room').forEach((room) => room.classList.remove('is-expanded'));
+      all('.room-toggle').forEach((toggle) => toggle.setAttribute('aria-expanded', 'false'));
+      updateFilters();
+    });
+  });
+  all('.room-toggle').forEach((button) => {
+    button.addEventListener('click', () => {
+      const room = button.closest('.room');
+      const expanded = !room.classList.contains('is-expanded');
+      room.classList.toggle('is-expanded', expanded);
+      button.setAttribute('aria-expanded', String(expanded));
+      button.textContent = expanded ? 'Show fewer works ↑' : 'View all works in this room →';
       updateFilters();
     });
   });
@@ -86,94 +106,25 @@
     });
   }
 
-  // The continuous ink stroke draws in proportion to page scroll.
   const divider = one('.line-divider');
   const stroke = one('.ink-line path');
   if (divider && stroke) {
+    const length = stroke.getTotalLength();
+    stroke.style.strokeDasharray = `${length} ${length}`;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) {
-      stroke.style.strokeDashoffset = '0';
-    } else {
-      const drawStroke = () => {
-        const rect = divider.getBoundingClientRect();
-        const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.82 - rect.top) / (rect.height + window.innerHeight * 0.55)));
-        stroke.style.strokeDashoffset = String(1 - progress);
-        divider.classList.toggle('is-drawn', progress > 0.96);
-      };
-      window.addEventListener('scroll', drawStroke, { passive: true });
-      window.addEventListener('resize', drawStroke);
-      drawStroke();
-    }
-  }
-
-  all('.grain-button').forEach((button) => {
-    button.addEventListener('click', () => {
-      const card = button.closest('.herbarium-card');
-      const active = button.getAttribute('aria-pressed') !== 'true';
-      button.setAttribute('aria-pressed', String(active));
-      button.textContent = active ? 'Paper grain inspected ✓' : 'Inspect Paper Grain ⊕';
-      card?.classList.toggle('is-grain', active);
-    });
-  });
-
-  all('.turn-button').forEach((button) => {
-    button.addEventListener('click', () => {
-      const card = button.closest('.product-card');
-      const flipped = card?.classList.toggle('is-flipped') || false;
-      all('.turn-button', card).forEach((control) => control.setAttribute('aria-pressed', String(flipped)));
-    });
-  });
-
-  // Accessible artwork lightbox with Escape and backdrop dismissal.
-  const lightboxTriggers = all('[data-lightbox]');
-  if (lightboxTriggers.length) {
-    const modal = document.createElement('div');
-    modal.className = 'lightbox';
-    modal.setAttribute('role', 'dialog');
-    modal.setAttribute('aria-modal', 'true');
-    modal.setAttribute('aria-label', 'Artwork detail');
-    modal.innerHTML = '<div class="lightbox-dialog"><button class="lightbox-close" type="button" aria-label="Close artwork detail">×</button><img class="lightbox-image" alt=""><div class="lightbox-copy"><p class="eyebrow"></p><h2></h2><p class="lightbox-medium"></p><p class="lightbox-story"></p></div></div>';
-    document.body.append(modal);
-    const closeButton = one('.lightbox-close', modal);
-    const lightboxImage = one('.lightbox-image', modal);
-    let previousFocus = null;
-    function closeLightbox() {
-      modal.classList.remove('is-open');
-      document.body.classList.remove('body-locked');
-      if (previousFocus) previousFocus.focus();
-    }
-    lightboxTriggers.forEach((trigger) => {
-      trigger.addEventListener('click', () => {
-        const source = one('img', trigger);
-        if (!source) return;
-        previousFocus = trigger;
-        lightboxImage.src = source.currentSrc || source.src;
-        lightboxImage.alt = source.alt;
-        one('.lightbox-copy .eyebrow', modal).textContent = trigger.dataset.medium || 'Original artwork';
-        one('.lightbox-copy h2', modal).textContent = trigger.dataset.title || source.alt;
-        one('.lightbox-medium', modal).textContent = trigger.dataset.medium || '';
-        one('.lightbox-story', modal).textContent = trigger.dataset.story || '';
-        modal.classList.add('is-open');
-        document.body.classList.add('body-locked');
-        closeButton.focus();
-      });
-    });
-    closeButton.addEventListener('click', closeLightbox);
-    modal.addEventListener('click', (event) => { if (event.target === modal) closeLightbox(); });
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && modal.classList.contains('is-open')) closeLightbox();
-    });
-  }
-
-  const letterForm = one('.letter-form');
-  if (letterForm) {
-    letterForm.addEventListener('submit', () => {
-      const seal = one('.wax-seal', letterForm);
-      if (seal) {
-        seal.classList.add('is-sealing');
-        const label = one('.form-note', letterForm);
-        if (label) label.textContent = 'Your letter is sealed and on its way.';
+    const drawStroke = () => {
+      if (reduceMotion) {
+        stroke.style.strokeDashoffset = '0';
+        return;
       }
-    });
+      const rect = divider.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, (window.innerHeight * 0.88 - rect.top) / (rect.height + window.innerHeight * 0.7)));
+      stroke.style.strokeDashoffset = String(length * (1 - progress));
+      divider.classList.toggle('is-drawn', progress > 0.96);
+    };
+    window.addEventListener('scroll', drawStroke, { passive: true });
+    window.addEventListener('resize', drawStroke);
+    drawStroke();
   }
+  if (one('.room')) updateFilters();
 })();
