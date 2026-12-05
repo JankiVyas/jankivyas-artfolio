@@ -3,32 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Sketchbook studies, process notes, and favorite art supplies from Janki Vyas.">
-  <title>Sketchbook | Janki Vyas</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/main.js" defer></script>
+  <meta name="description" content="Sketchbook studies, process notes, and favorite art supplies from Pune-based artist Janki Vyas.">
+  <meta name="theme-color" content="#F6F3EC">
+  <title>Sketchbook | Janki Vyas · Art Folio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><script src="js/main.js" defer></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="wordmark" href="index.html">Janki Vyas <span>Artist</span></a>
-    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
-    <nav id="site-nav" class="site-nav" aria-label="Main navigation">
-      <a href="index.html">Gallery</a><a href="sketchbook.html" aria-current="page">Sketchbook</a><a href="shop.html">Shop</a><a href="about.html">About</a><a href="connect.html">Connect</a>
-    </nav>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><a class="wordmark" href="index.html">Janki Vyas <span>· Art Folio</span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation"><span></span><span></span><span></span></button>
+    <nav id="site-nav" class="site-nav" aria-label="Main navigation"><a href="index.html">Gallery</a><a href="sketchbook.html" aria-current="page">Sketchbook</a><a href="shop.html">Shop</a><a href="about.html">About</a><a href="connect.html">Connect</a><a class="main-portfolio-link" href="https://jankivyas.github.io/">← Main Portfolio</a></nav>
   </header>
-  <main>
-    <section class="intro"><p class="eyebrow">Notes from the studio</p><h1>The Sketchbook</h1><p>Studies, small experiments, and the ideas that find their way into finished work.</p></section>
+  <main id="main">
+    <section class="page-hero"><p class="eyebrow">Notes, tests, happy accidents</p><h1>The <em>sketchbook.</em></h1><p>A peek at the work behind the work: little studies, color experiments, and the tools I reach for most.</p></section>
     <section class="section" aria-labelledby="studies-title">
-      <div class="section-heading"><div><p class="eyebrow">In progress</p><h2 id="studies-title">Studies & process</h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow">Still becoming</p><h2 id="studies-title">Studies & process</h2></div><p class="section-note">An unfinished page is an invitation.</p></div>
       <div class="art-grid">
-        <figure class="art-card"><img src="images/sketchbook/color-study.webp" alt="Color study from the sketchbook" data-lightbox><figcaption><strong>Color notes</strong><span>Testing a softer palette</span></figcaption></figure>
-        <figure class="art-card"><img src="images/sketchbook/botanical-study.webp" alt="Botanical drawing study" data-lightbox><figcaption><strong>Botanical study</strong><span>Drawing from the garden</span></figcaption></figure>
-        <figure class="art-card"><img src="images/sketchbook/supplies.webp" alt="Favorite watercolor supplies" data-lightbox><figcaption><strong>On my desk</strong><span>Favorite tools and materials</span></figcaption></figure>
+        <article class="art-card"><button class="art-image-frame" type="button" data-lightbox data-title="A study in green" data-dimensions="Sketchbook study" data-story="Mixing greens from a limited palette and letting the paper show through." aria-label="View A study in green"><img src="images/sketchbook/color-study.webp" alt="Color and paint study in the sketchbook" loading="lazy"></button><div class="art-caption"><h3>A study in green</h3><p>Color notes · Watercolor</p></div></article>
+        <article class="art-card"><button class="art-image-frame" type="button" data-lightbox data-title="Leaves after rain" data-dimensions="Sketchbook study" data-story="A few quick lines and washes after a walk through the garden." aria-label="View Leaves after rain"><img src="images/sketchbook/botanical-study.webp" alt="Botanical drawing study of leaves" loading="lazy"></button><div class="art-caption"><h3>Leaves after rain</h3><p>Botanical study · Pencil & wash</p></div></article>
+        <article class="art-card"><button class="art-image-frame" type="button" data-lightbox data-title="On my desk" data-dimensions="Studio still life" data-story="The paints, paper, and brushes that have earned a permanent place on my desk." aria-label="View On my desk"><img src="images/sketchbook/supplies.webp" alt="Favorite watercolor paints, paper, and brushes" loading="lazy"></button><div class="art-caption"><h3>On my desk</h3><p>Favorite tools & materials</p></div></article>
       </div>
-      <p class="note">Add studies and studio photographs to <code>images/sketchbook/</code> to fill these spaces.</p>
     </section>
-    <section class="section prose"><p class="eyebrow">A small practice</p><h2>Making room to explore</h2><p>The sketchbook is where I try things without worrying about the final result: a new color combination, a familiar leaf from a different angle, or a few quiet minutes with a brush.</p></section>
+    <section class="section story-grid" aria-label="Studio process notes">
+      <article class="mat-note"><p class="eyebrow">01 · Begin by looking</p><h2>Small things, slowly.</h2><p>I often start with what is close at hand: a leaf on the windowsill, a shifting patch of sunlight, or the colors left on my palette from yesterday.</p></article>
+      <article class="mat-note"><p class="eyebrow">02 · Keep it simple</p><h2>Tools I return to.</h2><p>Good watercolor paper, a handful of dependable brushes, and a compact palette leave plenty of room for curiosity. The materials matter, but so does making time to play.</p></article>
+    </section>
   </main>
-  <footer class="site-footer"><span>© <span data-year>2026</span> Janki Vyas</span><a href="connect.html">Get in touch</a></footer>
+  <footer class="site-footer"><span>© 2026 Janki Vyas · Handmade Originals</span><div><a href="https://ig.me/m/YOUR_INSTAGRAM_HANDLE" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://jankivyas.github.io/">Main Portfolio ↗</a></div></footer>
 </body>
 </html>
