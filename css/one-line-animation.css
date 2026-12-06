@@ -1,0 +1,47 @@
+/* Standalone, borderless family-line illustration for the one-line challenge. */
+.family-art-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(28rem, 76vw, 54rem);
+  margin: clamp(1rem, 4vw, 3rem) auto clamp(3rem, 8vw, 6rem);
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.family-art-svg {
+  display: block;
+  width: min(100%, 34rem);
+  height: auto;
+  overflow: visible;
+  color: #1a1917;
+  opacity: .85;
+  mix-blend-mode: multiply;
+}
+.family-art-line {
+  fill: none;
+  stroke: #1a1917;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.family-art-caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  color: inherit;
+  font-size: .75rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .7;
+}
+@media (max-width: 700px) {
+  .family-art-stage { min-height: 0; margin-block: 1rem 3rem; }
+  .family-art-svg { width: min(100%, 28rem); }
+  .family-art-caption { right: .5rem; bottom: -.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .family-art-line { stroke-dasharray: none !important; stroke-dashoffset: 0 !important; }
+}
