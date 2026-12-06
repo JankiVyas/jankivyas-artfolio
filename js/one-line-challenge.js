@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const ART_PATH = 'assets/onelinedrawing/family.svg';
+  const ART_PATH = 'assets/onelinedrawing/family_oneline_animated.svg';
   const VIEWBOX = '0 0 816 1120.64';
   const categories = [
     { key: 'faces', label: 'Faces & Figures', titles: ['A quiet profile', 'Two in conversation', 'A familiar face', 'The thoughtful gaze', 'A moment together'] },
@@ -83,6 +83,29 @@
     }
   };
 
+  // Copies the pen-timing keyframes (draw/fade) out of the SVG file so the
+  // line is drawn at an even speed. Returns false if they are not found.
+  const injectPenKeyframes = cssText => {
+    if (document.getElementById('family-pen-keyframes')) return true;
+    let out = '';
+    ['draw', 'fade'].forEach(name => {
+      const start = cssText.indexOf(`@keyframes ${name}{`);
+      if (start === -1) return;
+      let depth = 0, end = -1;
+      for (let i = cssText.indexOf('{', start); i < cssText.length; i++) {
+        if (cssText[i] === '{') depth++;
+        else if (cssText[i] === '}' && --depth === 0) { end = i + 1; break; }
+      }
+      if (end > -1) out += cssText.slice(start, end).replace(`@keyframes ${name}`, `@keyframes family-${name}`);
+    });
+    if (!out.includes('family-draw')) return false;
+    const style = document.createElement('style');
+    style.id = 'family-pen-keyframes';
+    style.textContent = out;
+    document.head.append(style);
+    return true;
+  };
+
   const loadFamilyArt = async () => {
     const target = document.querySelector('[data-family-art]');
     if (!target) return null;
@@ -94,11 +117,18 @@
       const viewBox = sourceRoot.getAttribute('viewBox') || VIEWBOX;
       target.setAttribute('viewBox', viewBox);
       target.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      const penTiming = injectPenKeyframes(source.querySelector('style')?.textContent || '');
       const paths = [...source.querySelectorAll('path[d]')];
       if (!paths.length) throw new Error('The family SVG has no drawable paths.');
       paths.forEach(sourcePath => {
         const path = svgElement('path', { d: sourcePath.getAttribute('d') });
         prepareDrawnPath(path);
+        if (penTiming) {
+          path.setAttribute('pathLength', '1');
+          path.style.strokeDasharray = '1 2';
+          path.style.strokeDashoffset = '1';
+          path.style.animation = 'family-draw 20s linear infinite, family-fade 20s linear infinite';
+        }
         target.append(path);
       });
       return target;
