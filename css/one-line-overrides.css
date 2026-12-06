@@ -43,3 +43,32 @@ body.study-modal-open{overflow:hidden}
 @media(max-width:850px){.study-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.study-lightbox-panel{grid-template-columns:minmax(0,1fr) minmax(14rem,1fr);gap:1rem}.family-hero{min-height:calc(100svh - 4rem)}}
 @media(max-width:600px){.one-line-page .challenge-page{padding-top:.3rem}.one-line-page .challenge-intro{padding-top:1rem}.family-hero{min-height:78svh;margin-bottom:3.5rem;padding:2rem 1rem 5rem}.family-hero-svg{width:min(92vw,30rem);height:62svh}.hero-caption{right:1rem;bottom:1.4rem;font-size:.6rem}.hero-scroll{left:1rem;bottom:1.4rem;font-size:.68rem}.study-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.study-card-art{height:clamp(11rem,55vw,16rem);padding:.7rem}.study-card-meta{padding:.75rem .7rem .25rem;font-size:.56rem}.study-card-title{padding:0 .7rem .8rem;font-size:.98rem}.challenge-filters{gap:.4rem}.challenge-filters button{padding:.55rem .75rem;font-size:.72rem}.study-lightbox{padding:.6rem}.study-lightbox-panel{display:flex;flex-direction:column;align-items:stretch;gap:.5rem;max-height:calc(100svh - 1.2rem);padding:3.5rem 1rem 1.2rem}.lightbox-art{order:0;min-height:42svh;max-height:55svh}.modal-study-svg{height:48svh}.study-lightbox-panel>.eyebrow{order:1}.study-lightbox-panel>h2{order:2;font-size:2rem}.lightbox-poem{order:3;margin:.3rem 0;font-size:.95rem}}
 @media(prefers-reduced-motion:reduce){.family-hero-svg .study-line,.study-card-art .study-line,.modal-study-svg .study-line,.hero-scroll span{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}.study-card{transition:none}}
+
+/* Split hero: text on the left, drawing panel on the right */
+.one-line-page .hero-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;width:100%;margin:0 0 6rem}
+.one-line-page .hero-split .challenge-intro{display:flex;flex-direction:column;justify-content:center;width:auto;max-width:none;margin:0;padding:3rem clamp(1.5rem,3vw,3.5rem) 3rem max(5vw,24px);text-align:left}
+.one-line-page .hero-split .challenge-intro h1{margin:0 0 1.4rem;font-size:clamp(2.5rem,4.1vw,4.6rem)}
+.one-line-page .hero-split .challenge-intro>p:last-child{max-width:34rem;margin:0}
+.hero-split .family-hero{min-height:calc(100svh - 10.5rem);margin:0;padding:3rem clamp(1rem,3vw,3rem)}
+.hero-split .family-hero::before{width:min(72%,35rem)}
+.hero-split .family-hero::after{width:min(94%,46rem)}
+.hero-split .family-hero-svg{width:100%;max-width:34rem;height:min(66svh,50rem)}
+@media(max-width:1280px){
+  .hero-split .hero-caption,.hero-split .hero-scroll{left:0;right:0;text-align:center}
+  .hero-split .hero-scroll{bottom:3.1rem}
+  .hero-split .hero-caption{bottom:1.4rem}
+  .hero-split .family-hero{padding-bottom:6rem}
+}
+@media(max-width:850px){
+  .one-line-page .hero-split{grid-template-columns:1fr}
+  .one-line-page .hero-split .challenge-intro{padding:2rem 6vw 2.5rem;text-align:center;align-items:center}
+  .one-line-page .hero-split .challenge-intro h1{font-size:clamp(2.6rem,9vw,4rem)}
+  .one-line-page .hero-split .challenge-intro>p:last-child{margin:0 auto}
+  .hero-split .family-hero{min-height:calc(100svh - 4rem)}
+  .hero-split .family-hero::before{width:min(62vw,35rem)}
+  .hero-split .family-hero::after{width:min(82vw,46rem)}
+}
+@media(max-width:600px){
+  .hero-split .family-hero{min-height:78svh;padding:2rem 1rem 5rem}
+  .hero-split .family-hero-svg{width:min(92vw,30rem);height:62svh}
+}
