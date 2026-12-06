@@ -2,180 +2,108 @@
   'use strict';
   const one = (selector, root = document) => root.querySelector(selector);
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
-
-  // Load shared restored components first, then page-specific editorial refinements.
   const addStylesheet = (href, marker) => {
     if (one(`link[data-${marker}]`)) return;
-    const link = document.createElement('link');
-    link.rel = 'stylesheet'; link.href = href; link.dataset[marker] = '';
-    document.head.append(link);
+    const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = href; link.dataset[marker] = ''; document.head.append(link);
   };
   addStylesheet('css/restore.css', 'restoredStyles');
   addStylesheet('css/editorial.css', 'editorialStyles');
 
-  // Shared site navigation and mobile menu.
-  const nav = one('.site-nav');
-  const menuButton = one('.menu-toggle');
+  const nav = one('.site-nav'); const menuButton = one('.menu-toggle');
   if (nav && menuButton) {
-    const closeMenu = () => {
-      nav.classList.remove('is-open');
-      menuButton.setAttribute('aria-expanded', 'false');
-      menuButton.setAttribute('aria-label', 'Open navigation');
-    };
-    menuButton.addEventListener('click', () => {
-      const open = menuButton.getAttribute('aria-expanded') !== 'true';
-      menuButton.setAttribute('aria-expanded', String(open));
-      menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-      nav.classList.toggle('is-open', open);
-    });
+    const closeMenu = () => { nav.classList.remove('is-open'); menuButton.setAttribute('aria-expanded', 'false'); menuButton.setAttribute('aria-label', 'Open navigation'); };
+    menuButton.addEventListener('click', () => { const open = menuButton.getAttribute('aria-expanded') !== 'true'; menuButton.setAttribute('aria-expanded', String(open)); menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation'); nav.classList.toggle('is-open', open); });
     nav.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && nav.classList.contains('is-open')) { closeMenu(); menuButton.focus(); }
-    });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && nav.classList.contains('is-open')) { closeMenu(); menuButton.focus(); } });
   }
-
-  // Keep the first notebook archive consistent with the circular mandala studies.
   const notebookOne = one('#notebook-01');
   if (notebookOne && !one('.mandala-grid', notebookOne)) {
     const oldGrid = one('.mat-triptych', notebookOne);
-    if (oldGrid) {
-      const grid = document.createElement('div'); grid.className = 'mandala-grid';
-      grid.setAttribute('aria-label', 'Thirty-two mandala study thumbnails coming soon');
-      for (let index = 0; index < 32; index += 1) {
-        const mat = document.createElement('div'); mat.className = 'archive-mat square';
-        mat.setAttribute('aria-label', `Mandala study ${String(index + 1).padStart(2, '0')} coming soon`);
-        mat.innerHTML = '<span>Coming Soon</span>'; grid.append(mat);
-      }
-      oldGrid.replaceWith(grid);
-    }
+    if (oldGrid) { const grid = document.createElement('div'); grid.className = 'mandala-grid'; grid.setAttribute('aria-label', 'Thirty-two mandala study thumbnails coming soon'); for (let index = 0; index < 32; index += 1) { const mat = document.createElement('div'); mat.className = 'archive-mat square'; mat.setAttribute('aria-label', `Mandala study ${String(index + 1).padStart(2, '0')} coming soon`); mat.innerHTML = '<span>Coming Soon</span>'; grid.append(mat); } oldGrid.replaceWith(grid); }
   }
+  all('img').forEach(image => { const markMissing = () => { image.classList.add('is-missing'); image.closest('.art-image-frame,.portrait-frame,.art-mat')?.classList.add('is-missing'); }; if (image.complete && image.naturalWidth === 0) markMissing(); image.addEventListener('error', markMissing, { once: true }); });
 
-  // Missing image assets remain graceful placeholders rather than broken-image icons.
-  all('img').forEach(image => {
-    const markMissing = () => {
-      image.classList.add('is-missing');
-      image.closest('.art-image-frame,.portrait-frame,.art-mat')?.classList.add('is-missing');
-    };
-    if (image.complete && image.naturalWidth === 0) markMissing();
-    image.addEventListener('error', markMissing, { once: true });
-  });
-
-  // FLIP collection filtering: measure, apply visibility, then animate layout changes.
-  const grid = one('[data-collection-grid]');
-  const filterGroup = one('[data-collection-filters]');
-  if (grid && filterGroup) {
-    const cards = all('.collection-card', grid);
-    const status = one('.filter-status');
-    filterGroup.addEventListener('click', event => {
-      const button = event.target.closest('[data-theme-filter]');
-      if (!button) return;
-      const theme = button.dataset.themeFilter;
-      const first = new Map(cards.map(card => [card, card.getBoundingClientRect()]));
-      cards.forEach(card => { card.hidden = theme !== 'all' && card.dataset.theme !== theme; });
-      all('[data-theme-filter]', filterGroup).forEach(candidate => {
-        const active = candidate === button;
-        candidate.classList.toggle('is-active', active);
-        candidate.setAttribute('aria-pressed', String(active));
-      });
-      cards.forEach(card => {
-        if (card.hidden) return;
-        const before = first.get(card); const after = card.getBoundingClientRect();
-        const dx = before.left - after.left; const dy = before.top - after.top;
-        if (dx || dy) {
-          card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], {
-            duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 420,
-            easing: 'cubic-bezier(.2,.72,.24,1)'
-          });
-        }
-      });
-      const label = button.textContent.trim();
-      if (status) status.textContent = theme === 'all' ? 'Showing all works.' : `Showing ${label} works.`;
-    });
+  const collectionGrid = one('[data-collection-grid]'); const filterGroup = one('[data-collection-filters]');
+  if (collectionGrid && filterGroup) {
+    const cards = all('.collection-card', collectionGrid); const status = one('.filter-status');
+    filterGroup.addEventListener('click', event => { const button = event.target.closest('[data-theme-filter]'); if (!button) return; const theme = button.dataset.themeFilter; const first = new Map(cards.map(card => [card, card.getBoundingClientRect()])); cards.forEach(card => { card.hidden = theme !== 'all' && card.dataset.theme !== theme; }); all('[data-theme-filter]', filterGroup).forEach(candidate => { const active = candidate === button; candidate.classList.toggle('is-active', active); candidate.setAttribute('aria-pressed', String(active)); }); cards.forEach(card => { if (card.hidden) return; const before = first.get(card); const after = card.getBoundingClientRect(); const dx = before.left - after.left; const dy = before.top - after.top; if (dx || dy) card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 420, easing: 'cubic-bezier(.2,.72,.24,1)' }); }); if (status) status.textContent = theme === 'all' ? 'Showing all works.' : `Showing ${button.textContent.trim()} works.`; });
   }
-
-  // A small CSS-background loupe follows pointer movement on hero works (one RAF per frame).
   const loupeSupported = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  all('[data-loupe] .art-mat').forEach(mat => {
-    const img = one('img', mat);
-    if (!img) return;
-    const lens = document.createElement('span'); lens.className = 'loupe-lens'; lens.setAttribute('aria-hidden', 'true'); mat.append(lens);
-    let frame = 0; let point = null;
-    const paint = () => {
-      frame = 0; if (!point) return;
-      const rect = mat.getBoundingClientRect();
-      const x = point.clientX - rect.left; const y = point.clientY - rect.top;
-      lens.style.left = `${x}px`; lens.style.top = `${y}px`;
-      lens.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
-      lens.style.backgroundSize = `${rect.width * 2.5}px auto`;
-      lens.style.backgroundPosition = `${-x * 1.5}px ${-y * 1.5}px`;
-    };
-    mat.addEventListener('pointerenter', event => {
-      if (!loupeSupported || event.pointerType !== 'mouse') return;
-      point = event; mat.closest('[data-loupe]')?.classList.add('is-loupe-active');
-    });
-    mat.addEventListener('pointermove', event => {
-      if (!loupeSupported || event.pointerType !== 'mouse') return;
-      point = event; if (!frame) frame = requestAnimationFrame(paint);
-    });
-    mat.addEventListener('pointerleave', () => {
-      point = null; mat.closest('[data-loupe]')?.classList.remove('is-loupe-active');
-    });
-    if (!loupeSupported) {
-      const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'loupe-toggle'; toggle.textContent = 'Inspect detail';
-      toggle.setAttribute('aria-pressed', 'false'); mat.append(toggle);
-      toggle.addEventListener('click', () => {
-        const active = toggle.getAttribute('aria-pressed') !== 'true';
-        toggle.setAttribute('aria-pressed', String(active));
-        mat.closest('[data-loupe]')?.classList.toggle('is-loupe-active', active);
-        if (active) { const rect = mat.getBoundingClientRect(); point = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }; paint(); }
-      });
-    }
-  });
+  all('[data-loupe] .art-mat').forEach(mat => { const img = one('img', mat); if (!img) return; const lens = document.createElement('span'); lens.className = 'loupe-lens'; lens.setAttribute('aria-hidden', 'true'); mat.append(lens); let frame = 0; let point = null; const paint = () => { frame = 0; if (!point) return; const rect = mat.getBoundingClientRect(); const x = point.clientX - rect.left; const y = point.clientY - rect.top; lens.style.left = `${x}px`; lens.style.top = `${y}px`; lens.style.backgroundImage = `url("${img.currentSrc || img.src}")`; lens.style.backgroundSize = `${rect.width * 2.5}px auto`; lens.style.backgroundPosition = `${-x * 1.5}px ${-y * 1.5}px`; }; mat.addEventListener('pointerenter', event => { if (!loupeSupported || event.pointerType !== 'mouse') return; point = event; mat.closest('[data-loupe]')?.classList.add('is-loupe-active'); }); mat.addEventListener('pointermove', event => { if (!loupeSupported || event.pointerType !== 'mouse') return; point = event; if (!frame) frame = requestAnimationFrame(paint); }); mat.addEventListener('pointerleave', () => { point = null; mat.closest('[data-loupe]')?.classList.remove('is-loupe-active'); }); if (!loupeSupported) { const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'loupe-toggle'; toggle.textContent = 'Inspect detail'; toggle.setAttribute('aria-pressed', 'false'); mat.append(toggle); toggle.addEventListener('click', () => { const active = toggle.getAttribute('aria-pressed') !== 'true'; toggle.setAttribute('aria-pressed', String(active)); mat.closest('[data-loupe]')?.classList.toggle('is-loupe-active', active); if (active) { const rect = mat.getBoundingClientRect(); point = { clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 }; paint(); } }); } });
 
-  // Story Portal modal with keyboard dismissal, focus return and physical-scale wall preview.
+  // Story modal retained for gallery cards, with Escape and backdrop dismissal.
   const artworkTriggers = all('.artwork-open');
   if (artworkTriggers.length) {
-    const modal = document.createElement('div'); modal.className = 'story-modal';
-    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Artwork story');
-    modal.innerHTML = '<div class="story-dialog"><button class="story-close" type="button" aria-label="Close artwork details">×</button><div class="story-image-wrap"><div class="art-mat"><img class="story-image" alt=""><span class="art-placeholder"></span></div></div><div class="story-copy"><p class="eyebrow">A closer look</p><h2></h2><p class="story-medium"></p><p class="story-note"></p><button class="story-wall-toggle" type="button" aria-pressed="false">See on a Studio Wall</button><div class="wall-scene" aria-label="Artwork displayed on a warm studio wall"><div class="wall-art"><img class="wall-image" alt=""><span class="art-placeholder"></span></div><span class="wall-scale"></span></div></div></div>';
-    document.body.append(modal);
-    const closeButton = one('.story-close', modal); let returnFocus = null;
-    const closeModal = () => {
-      modal.classList.remove('is-open'); document.body.classList.remove('body-locked');
-      one('.wall-scene', modal).classList.remove('is-visible');
-      one('.story-wall-toggle', modal).setAttribute('aria-pressed', 'false');
-      returnFocus?.focus();
-    };
-    artworkTriggers.forEach(trigger => trigger.addEventListener('click', () => {
-      const card = trigger.closest('.artwork-card'); if (!card) return;
-      const source = card.dataset.image || one('img', trigger)?.getAttribute('src') || '';
-      const image = one('.story-image', modal); const wallImage = one('.wall-image', modal);
-      image.src = source; wallImage.src = source;
-      image.alt = one('img', trigger)?.alt || card.dataset.title || 'Artwork preview'; wallImage.alt = image.alt;
-      one('.story-image-wrap .art-placeholder', modal).textContent = one('.art-placeholder', trigger)?.textContent || 'Artwork image will appear here';
-      one('.wall-art .art-placeholder', modal).textContent = one('.art-placeholder', trigger)?.textContent || 'Artwork preview';
-      one('.story-copy h2', modal).textContent = card.dataset.title || 'A study from the collection';
-      one('.story-medium', modal).textContent = card.dataset.medium || 'Original artwork';
-      one('.story-note', modal).textContent = card.dataset.story || 'A small note from the studio.';
-      one('.wall-scale', modal).textContent = `${card.dataset.size || 'Original'} · shown at approximate proportional scale`;
-      returnFocus = trigger; modal.classList.add('is-open'); document.body.classList.add('body-locked'); closeButton.focus();
-    }));
-    one('.story-wall-toggle', modal).addEventListener('click', event => {
-      const button = event.currentTarget; const active = button.getAttribute('aria-pressed') !== 'true';
-      button.setAttribute('aria-pressed', String(active));
-      one('.wall-scene', modal).classList.toggle('is-visible', active);
-      button.textContent = active ? 'Return to the artwork' : 'See on a Studio Wall';
-    });
-    closeButton.addEventListener('click', closeModal);
-    modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
+    const modal = document.createElement('div'); modal.className = 'story-modal'; modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', 'Artwork story');
+    modal.innerHTML = '<div class="story-dialog"><button class="story-close" type="button" aria-label="Close artwork details">×</button><div class="story-image-wrap"><div class="art-mat"><img class="story-image" alt=""><span class="art-placeholder">Artwork image will appear here</span></div></div><div class="story-copy"><p class="story-medium"></p><h2></h2><p class="story-note"></p><p class="wall-scale"></p><button class="story-wall-toggle" type="button" aria-pressed="false">See on a Studio Wall</button><div class="wall-scene"><div class="wall-art"><img class="wall-image" alt=""><span class="art-placeholder">Artwork preview</span></div></div></div></div>';
+    document.body.append(modal); const closeButton = one('.story-close', modal); let returnFocus = null;
+    const closeModal = () => { modal.classList.remove('is-open'); document.body.classList.remove('body-locked'); one('.wall-scene', modal)?.classList.remove('is-visible'); one('.story-wall-toggle', modal)?.setAttribute('aria-pressed', 'false'); returnFocus?.focus(); };
+    artworkTriggers.forEach(trigger => trigger.addEventListener('click', () => { const card = trigger.closest('.artwork-card'); if (!card) return; const source = card.dataset.image || one('img', trigger)?.getAttribute('src') || ''; const image = one('.story-image', modal); const wallImage = one('.wall-image', modal); image.src = source; wallImage.src = source; image.alt = one('img', trigger)?.alt || card.dataset.title || 'Artwork preview'; wallImage.alt = image.alt; one('.story-copy h2', modal).textContent = card.dataset.title || 'A study from the collection'; one('.story-medium', modal).textContent = card.dataset.medium || 'Original artwork'; one('.story-note', modal).textContent = card.dataset.story || 'A small note from the studio.'; one('.wall-scale', modal).textContent = `${card.dataset.size || 'Original'} · shown at approximate proportional scale`; returnFocus = trigger; modal.classList.add('is-open'); document.body.classList.add('body-locked'); closeButton.focus(); }));
+    one('.story-wall-toggle', modal).addEventListener('click', event => { const button = event.currentTarget; const active = button.getAttribute('aria-pressed') !== 'true'; button.setAttribute('aria-pressed', String(active)); one('.wall-scene', modal).classList.toggle('is-visible', active); button.textContent = active ? 'Return to the artwork' : 'See on a Studio Wall'; });
+    closeButton.addEventListener('click', closeModal); modal.addEventListener('click', event => { if (event.target === modal) closeModal(); }); document.addEventListener('keydown', event => { if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
+  }
+  const breathe = one('.breathe-toggle'); const focus = one('.focus-chamber');
+  if (breathe && focus) breathe.addEventListener('click', () => { const active = breathe.getAttribute('aria-pressed') !== 'true'; breathe.setAttribute('aria-pressed', String(active)); breathe.textContent = active ? 'Return to the gallery' : 'Pause & Breathe With This Piece'; focus.classList.toggle('is-breathing', active); });
+
+  // Turn the existing sprint section into the challenge landing card and update its copy.
+  const sprint = one('#studio-sprints');
+  if (sprint) {
+    addStylesheet('css/challenge.css', 'challengeStyles');
+    const jump = one('.notebook-jump');
+    if (jump) { all('a', jump).forEach(link => { if (/open table/i.test(link.textContent)) link.textContent = 'Challenges ↗'; }); }
+    const heading = one('#sprints-title', sprint);
+    if (heading) heading.textContent = 'Deliberate Practice in Motion';
+    const copy = one('.notebook-copy', sprint);
+    if (copy) {
+      const oldParagraphs = all('p', copy).filter(p => !p.classList.contains('notebook-eyebrow'));
+      const texts = ['I believe a lot of learning happens when there is deliberate practice on a continuous basis.', 'I have learnt that the most playful way to do this is to create challenges for yourself that would result in exponential learning at a quick pace.', 'At the same time, having a challenge interesting enough, keeps your creative juices flowing without feeling overwhelming.'];
+      oldParagraphs.slice(0, 3).forEach((p, index) => { p.textContent = texts[index]; });
+      if (oldParagraphs.length < 3 && heading) texts.slice(oldParagraphs.length).forEach(text => { const p = document.createElement('p'); p.textContent = text; heading.after(p); });
+      let quote = one('.sprint-calligraphy', copy); if (!quote) { quote = document.createElement('p'); quote.className = 'sprint-calligraphy'; quote.textContent = '“One continuous line, one quiet breath—showing up is the whole art.”'; copy.append(quote); }
+    }
+    const sprintGrid = one('.sprint-grid', sprint);
+    if (sprintGrid && !one('[data-one-line-card]', sprintGrid)) {
+      const card = document.createElement('article'); card.className = 'sprint-card'; card.dataset.oneLineCard = '';
+      card.innerHTML = '<a class="sprint-card-link" href="one-line-challenge.html"><div class="archive-mat sprint-mat"><svg class="sprint-preview-svg" viewBox="0 0 100 100" role="img" aria-label="Animated continuous-line drawing of three faces"><polyline points="50.7,10 46.8,20.9 50.7,28 57.5,27.5 47,28.3 44.2,34.5 49,35.6 47.4,42.3 53,43.5 48.8,48.8 56.8,50.9 69.2,43.1 73.7,31.5 71.8,23.4 65.5,23.2 61,36.4 56,44.6 49.5,46.9 39.2,48.4 46.5,49 50.2,59.5 46.2,64.1 49.1,65 46.2,68 50.7,65.4 48.8,72.1 42.9,77.4 33.9,73.3 26.3,60.2 31.7,53.3 39.8,61.5 44.3,69.6 50.6,71.6 54.3,67.5 51,71.8 51.5,77.6 50.8,81 56.8,83.7 61.9,76.6 56.6,74 52.1,79.9 50.5,88.9" fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sprint-card-number">04</span></div><div class="sprint-card-copy"><p class="notebook-eyebrow">04 · 100 ONE-LINE DRAWINGS</p><p class="sprint-meta">100 continuous ink studies · interactive archive</p><h3>A single unbroken thread of attention</h3><p>One hundred drawings, each made without lifting the pen. Begin with three faces traced as one continuous line, then wander through an evolving archive of observations.</p><span class="sprint-card-cta">Enter the challenge ↗</span></div></a></article>';
+      sprintGrid.append(card);
+    }
+  }
+  // Active section marker for the fixed notebook navigation.
+  const jumpNav = one('.notebook-jump');
+  if (jumpNav) {
+    const links = all('a[href^="#"]', jumpNav); const targets = links.map(link => one(link.getAttribute('href'))).filter(Boolean);
+    const activate = id => links.forEach(link => { const active = link.hash === `#${id}`; link.classList.toggle('is-active', active); if (active) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+    if ('IntersectionObserver' in window) { const observer = new IntersectionObserver(entries => { const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]; if (visible) activate(visible.target.id); }, { rootMargin: '-18% 0px -62% 0px', threshold: [0, .1, .4] }); targets.forEach(target => observer.observe(target)); }
+    else { let ticking = false; window.addEventListener('scroll', () => { if (ticking) return; ticking = true; requestAnimationFrame(() => { const current = [...targets].reverse().find(target => target.getBoundingClientRect().top < innerHeight * .42); if (current) activate(current.id); ticking = false; }); }, { passive: true }); }
   }
 
-  // Keep the simple breathing prompt usable on any retained page that includes it.
-  const breathe = one('.breathe-toggle'); const focus = one('.focus-chamber');
-  if (breathe && focus) breathe.addEventListener('click', () => {
-    const active = breathe.getAttribute('aria-pressed') !== 'true'; breathe.setAttribute('aria-pressed', String(active));
-    breathe.textContent = active ? 'Return to the gallery' : 'Pause & Breathe With This Piece';
-    focus.classList.toggle('is-breathing', active);
-  });
+  // One-line drawing: CSV is the source of truth; compact embedded points keep the experience available offline.
+  const traceLine = one('[data-trace-line]');
+  const fallbackPoints = [[50.7,10],[46.8,20.9],[50.7,28],[57.5,27.5],[47,28.3],[44.2,34.5],[49,35.6],[47.4,42.3],[53,43.5],[48.8,48.8],[56.8,50.9],[69.2,43.1],[73.7,31.5],[71.8,23.4],[65.5,23.2],[61,36.4],[56,44.6],[49.5,46.9],[39.2,48.4],[46.5,49],[50.2,59.5],[46.2,64.1],[49.1,65],[46.2,68],[50.7,65.4],[48.8,72.1],[42.9,77.4],[33.9,73.3],[26.3,60.2],[31.7,53.3],[39.8,61.5],[44.3,69.6],[50.6,71.6],[54.3,67.5],[51,71.8],[51.5,77.6],[50.8,81],[56.8,83.7],[61.9,76.6],[56.6,74],[52.1,79.9],[50.5,88.9]];
+  const parseCsv = text => text.trim().split(/\r?\n/).slice(1).map(row => row.split(',').map(Number)).filter(row => row.length === 3 && row.every(Number.isFinite)).map(([, x, y]) => [x, y]);
+  if (traceLine) {
+    const range = one('[data-trace-range]'); const output = one('[data-trace-output]'); const playButton = one('[data-trace-play]'); const soundButton = one('[data-trace-sound]'); const status = one('[data-trace-status]'); const paper = one('[data-trace-paper]');
+    let points = fallbackPoints; let playing = false; let soundOn = false; let animation = 0; let audioContext = null; let noiseSource = null; let noiseGain = null; let filter = null; let oscillator = null; let toneGain = null; let lastMilestone = -1;
+    const render = value => { const index = Math.max(0, Math.min(points.length - 1, Number(value))); traceLine.setAttribute('points', points.slice(0, Math.floor(index) + 1).map(point => `${point[0]},${point[1]}`).join(' ')); traceLine.style.strokeWidth = `${.5 + Math.min(1, index / Math.max(1, points.length - 1)) * .34}`; if (range) range.value = String(index); if (output) output.value = `${Math.round(index / Math.max(1, points.length - 1) * 100)}%`; const milestone = Math.floor(index / Math.max(1, points.length - 1) * 4); if (milestone !== lastMilestone && milestone > 0) { lastMilestone = milestone; if (navigator.vibrate) navigator.vibrate(12); } if (soundOn && audioContext && toneGain && oscillator) { const y = points[Math.floor(index)]?.[1] ?? 50; const pentatonic = [220,247,277,330,370]; const note = pentatonic[Math.min(4, Math.floor(y / 100 * 5))]; oscillator.frequency.setTargetAtTime(note, audioContext.currentTime, .08); toneGain.gain.setTargetAtTime(.035, audioContext.currentTime, .08); } };
+    const stopAudio = () => { if (noiseGain) noiseGain.gain.setTargetAtTime(0, audioContext.currentTime, .04); if (toneGain) toneGain.gain.setTargetAtTime(0, audioContext.currentTime, .04); };
+    const startAudio = async () => { const AudioCtx = window.AudioContext || window.webkitAudioContext; if (!AudioCtx) { if (status) status.textContent = 'Web Audio is not available in this browser.'; return false; } audioContext ||= new AudioCtx(); await audioContext.resume(); if (!oscillator) { const buffer = audioContext.createBuffer(1, audioContext.sampleRate * 2, audioContext.sampleRate); const channel = buffer.getChannelData(0); let last = 0; for (let i = 0; i < channel.length; i += 1) { const white = Math.random() * 2 - 1; last = (last + .02 * white) / 1.02; channel[i] = last * 3.5; } noiseSource = audioContext.createBufferSource(); noiseSource.buffer = buffer; noiseSource.loop = true; filter = audioContext.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 1400; noiseGain = audioContext.createGain(); noiseGain.gain.value = 0; noiseSource.connect(filter).connect(noiseGain).connect(audioContext.destination); noiseSource.start(); oscillator = audioContext.createOscillator(); oscillator.type = 'sine'; oscillator.frequency.value = 277; toneGain = audioContext.createGain(); toneGain.gain.value = 0; oscillator.connect(toneGain).connect(audioContext.destination); oscillator.start(); } noiseGain.gain.setTargetAtTime(.018, audioContext.currentTime, .08); soundOn = true; soundButton?.setAttribute('aria-pressed', 'true'); if (soundButton) soundButton.textContent = 'Sound on'; if (status) status.textContent = 'A soft filtered pen texture and a pentatonic tone follow the line.'; return true; };
+    fetch('data/three_faces_one_line_path.csv').then(response => { if (!response.ok) throw new Error('CSV unavailable'); return response.text(); }).then(text => { const loaded = parseCsv(text); if (loaded.length) { points = loaded; if (range) range.max = String(points.length - 1); render(0); } }).catch(() => { if (range) range.max = String(points.length - 1); render(0); });
+    const animate = () => { if (!playing) return; const next = Number(range?.value || 0) + .32; if (next >= points.length - 1) { render(points.length - 1); playing = false; playButton?.setAttribute('aria-pressed', 'false'); if (playButton) playButton.textContent = 'Replay the line'; return; } render(next); animation = requestAnimationFrame(animate); };
+    playButton?.addEventListener('click', () => { playing = !playing; if (playing) { if (Number(range.value) >= points.length - 1) render(0); playButton.textContent = 'Pause the line'; playButton.setAttribute('aria-pressed', 'true'); animation = requestAnimationFrame(animate); } else { cancelAnimationFrame(animation); playButton.textContent = 'Play the line'; playButton.setAttribute('aria-pressed', 'false'); } });
+    range?.addEventListener('input', () => { playing = false; cancelAnimationFrame(animation); playButton?.setAttribute('aria-pressed', 'false'); if (playButton) playButton.textContent = 'Play the line'; render(range.value); });
+    soundButton?.addEventListener('click', async () => { if (soundOn) { soundOn = false; stopAudio(); soundButton.textContent = 'Sound off'; soundButton.setAttribute('aria-pressed', 'false'); if (status) status.textContent = 'Sound is off.'; } else await startAudio(); });
+    let dragging = false; const scrubPointer = event => { const rect = paper.getBoundingClientRect(); const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height)); const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)); const fraction = Math.max(0, Math.min(1, (x + y) / 2)); render(fraction * (points.length - 1)); };
+    paper?.addEventListener('pointerdown', event => { dragging = true; paper.setPointerCapture?.(event.pointerId); scrubPointer(event); }); paper?.addEventListener('pointermove', event => { if (dragging) scrubPointer(event); }); paper?.addEventListener('pointerup', () => { dragging = false; }); paper?.addEventListener('pointercancel', () => { dragging = false; });
+  }
+  // Archive cards, filters and accessible lightbox.
+  const studyGrid = one('[data-study-grid]');
+  if (studyGrid) {
+    const categories = ['faces','botanicals','objects','faces','objects','botanicals','faces','objects','botanicals','faces'];
+    for (let index = 1; index <= 100; index += 1) { const number = String(index).padStart(3, '0'); const category = index === 1 ? 'faces' : categories[(index - 2) % categories.length]; const card = document.createElement('button'); card.type = 'button'; card.className = 'study-card'; card.dataset.study = number; card.dataset.category = category; card.dataset.featured = [1,12,25,50,75,100].includes(index) ? 'true' : 'false'; const art = index === 1 ? '<svg viewBox="0 0 100 100" aria-hidden="true"><polyline points="50.7,10 46.8,20.9 50.7,28 57.5,27.5 47,28.3 44.2,34.5 49,35.6 47.4,42.3 53,43.5 48.8,48.8 56.8,50.9 69.2,43.1 73.7,31.5 71.8,23.4 65.5,23.2 61,36.4 56,44.6 49.5,46.9 39.2,48.4 46.5,49 50.2,59.5 46.2,64.1 49.1,65 46.2,68 50.7,65.4 48.8,72.1 42.9,77.4 33.9,73.3 26.3,60.2 31.7,53.3 39.8,61.5 44.3,69.6 50.6,71.6 54.3,67.5 51,71.8 51.5,77.6 50.8,81 56.8,83.7 61.9,76.6 56.6,74 52.1,79.9 50.5,88.9" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `<span class="placeholder-mark" aria-hidden="true">${number}</span>`; card.innerHTML = `<span class="study-art">${art}</span><span class="study-number">STUDY ${number}</span><strong>${index === 1 ? 'Three faces, one line' : 'A page kept open'}</strong>`; studyGrid.append(card); }
+    const filterButtons = all('[data-study-filter]'); filterButtons.forEach(button => button.addEventListener('click', () => { const filter = button.dataset.studyFilter; filterButtons.forEach(candidate => { const active = candidate === button; candidate.classList.toggle('is-active', active); candidate.setAttribute('aria-pressed', String(active)); }); all('.study-card', studyGrid).forEach(card => { card.hidden = !(filter === 'all' || (filter === 'featured' ? card.dataset.featured === 'true' : card.dataset.category === filter)); }); }));
+    const modal = one('[data-study-lightbox]'); const closeButton = one('[data-lightbox-close]', modal); let returnTo = null;
+    const close = () => { modal.hidden = true; document.body.classList.remove('body-locked'); returnTo?.focus(); };
+    studyGrid.addEventListener('click', event => { const card = event.target.closest('.study-card'); if (!card) return; const number = Number(card.dataset.study); one('[data-lightbox-number]', modal).textContent = `ONE-LINE STUDY · ${card.dataset.study}`; one('[data-lightbox-title]', modal).textContent = number === 1 ? 'Three faces, one line' : 'A page kept open'; one('[data-lightbox-copy]', modal).textContent = number === 1 ? 'A continuous ink study of three faces, drawn as one unbroken thread of attention.' : 'This archival page is being kept open for a future continuous-line drawing.'; const traceLink = one('[data-lightbox-trace]', modal); traceLink.hidden = number !== 1; returnTo = card; modal.hidden = false; document.body.classList.add('body-locked'); closeButton.focus(); });
+    closeButton?.addEventListener('click', close); modal?.addEventListener('click', event => { if (event.target === modal) close(); }); document.addEventListener('keydown', event => { if (event.key === 'Escape' && modal && !modal.hidden) close(); });
+  }
 })();
