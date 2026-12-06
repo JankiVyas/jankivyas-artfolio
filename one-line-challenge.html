@@ -32,6 +32,8 @@
     </section>
     <section class="family-hero" aria-label="A continuous-line family portrait">
       <svg class="family-hero-svg" data-family-art role="img" aria-label="One continuous-line drawing of a family"></svg>
+      <p class="hero-caption">A family, held in one line · Study 001</p>
+      <a class="hero-scroll" href="#archive-title">Explore all 100 studies <span aria-hidden="true">↓</span></a>
     </section>
     <section class="challenge-archive" aria-labelledby="archive-title">
       <p class="eyebrow">The ongoing practice · 001—100</p>
@@ -49,13 +51,13 @@
     <a class="challenge-back challenge-back-bottom" href="sketchbook.html#studio-sprints">← Back to Sketchbook &amp; Challenges</a>
   </main>
   <footer class="site-footer"><div class="footer-signature">Janki Vyas</div><p class="footer-note">quiet studies in color, line &amp; stillness · Pune</p></footer>
-  <div class="study-lightbox" data-study-lightbox role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
-    <div class="study-lightbox-panel">
+  <div class="study-lightbox" data-study-lightbox role="dialog" aria-modal="true" aria-labelledby="lightbox-title" aria-describedby="lightbox-poem" hidden>
+    <div class="study-lightbox-panel" tabindex="-1">
       <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close study details">×</button>
       <p class="eyebrow" data-lightbox-number></p>
       <h2 id="lightbox-title" data-lightbox-title></h2>
       <div class="lightbox-art" data-lightbox-art></div>
-      <p class="lightbox-poem" data-lightbox-poem></p>
+      <p class="lightbox-poem" id="lightbox-poem" data-lightbox-poem></p>
     </div>
   </div>
 </body>
