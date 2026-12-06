@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Trace one unbroken line and explore one hundred continuous-line studies by Janki Vyas.">
+  <meta name="description" content="Explore one hundred continuous-line studies by Janki Vyas.">
   <meta name="theme-color" content="#F6F3EC">
   <title>One Line at a Time | Janki Vyas · Art Folio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=La+Belle+Aurore&family=Libre+Baskerville:ital,wght@0,400;1,400&family=Marcellus&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/challenge.css">
-  <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="css/one-line-overrides.css">
+  <script src="js/one-line-challenge.js" defer></script>
 </head>
 <body class="one-line-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -27,42 +28,35 @@
     <section class="challenge-intro" aria-labelledby="challenge-title">
       <p class="eyebrow">Studio sprint · Study 001 of 100</p>
       <h1 id="challenge-title">A single unbroken<br><em>thread of attention</em></h1>
-      <p>Three faces, one continuous line. Move through the drawing at your own pace: listen to the line, follow its turns, and let each mark arrive in its own time.</p>
+      <p>Three faces, one continuous line. A quiet study in presence, patience, and the beauty of a line that never lets go.</p>
     </section>
-    <section class="trace-experience" aria-labelledby="trace-title">
-      <div class="trace-heading"><p class="eyebrow">A small invitation to pause</p><h2 id="trace-title">Trace one quiet breath</h2><p>Scrub, drag across the paper, or let the drawing unfold by itself.</p></div>
-      <div class="trace-paper" data-trace-paper>
-        <svg class="trace-svg" viewBox="0 0 100 100" role="img" aria-label="One continuous-line drawing of three faces">
-          <polyline data-trace-line points="" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <span class="trace-caption">one line · three faces · 180 moments</span>
-      </div>
-      <div class="trace-controls" aria-label="Drawing controls">
-        <button type="button" data-trace-play aria-pressed="false">Play the line</button>
-        <button type="button" data-trace-sound aria-pressed="false">Sound off</button>
-        <label class="trace-range-label" for="trace-progress">Move through the drawing</label>
-        <input id="trace-progress" data-trace-range type="range" min="0" max="179" value="0" aria-label="Drawing progress">
-        <output data-trace-output for="trace-progress">0%</output>
-      </div>
-      <p class="trace-note" data-trace-status aria-live="polite">Sound is off. Your browser may ask permission before audio begins.</p>
+    <section class="family-hero" aria-label="A continuous-line family portrait">
+      <svg class="family-hero-svg" data-family-art role="img" aria-label="One continuous-line drawing of a family"></svg>
     </section>
     <section class="challenge-archive" aria-labelledby="archive-title">
-      <p class="eyebrow">The ongoing practice · 001—100</p><h2 id="archive-title">One hundred ways to stay with a line</h2>
-      <p class="archive-intro">A growing archive of small, continuous-line observations. The first study is here to trace; the remaining pages are held open for future drawings.</p>
+      <p class="eyebrow">The ongoing practice · 001—100</p>
+      <h2 id="archive-title">One hundred ways to stay with a line</h2>
+      <p class="archive-intro">A growing archive of small, continuous-line observations. Open any study to spend a moment with its unfolding line.</p>
       <div class="challenge-filters" role="group" aria-label="Filter one-line studies">
         <button type="button" data-study-filter="all" aria-pressed="true" class="is-active">All (100)</button>
-        <button type="button" data-study-filter="faces">Faces &amp; Figures</button>
-        <button type="button" data-study-filter="botanicals">Botanicals</button>
-        <button type="button" data-study-filter="objects">Everyday Objects</button>
-        <button type="button" data-study-filter="featured">Featured</button>
+        <button type="button" data-study-filter="faces" aria-pressed="false">Faces &amp; Figures</button>
+        <button type="button" data-study-filter="botanicals" aria-pressed="false">Botanicals</button>
+        <button type="button" data-study-filter="objects" aria-pressed="false">Everyday Objects</button>
+        <button type="button" data-study-filter="featured" aria-pressed="false">Featured</button>
       </div>
-      <div class="study-grid" data-study-grid aria-live="polite"></div>
+      <div class="study-grid" data-study-grid></div>
     </section>
     <a class="challenge-back challenge-back-bottom" href="sketchbook.html#studio-sprints">← Back to Sketchbook &amp; Challenges</a>
   </main>
   <footer class="site-footer"><div class="footer-signature">Janki Vyas</div><p class="footer-note">quiet studies in color, line &amp; stillness · Pune</p></footer>
   <div class="study-lightbox" data-study-lightbox role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
-    <div class="study-lightbox-panel"><button type="button" data-lightbox-close aria-label="Close study details">×</button><p class="eyebrow" data-lightbox-number></p><h2 id="lightbox-title" data-lightbox-title></h2><p data-lightbox-copy></p><a href="#trace-title" data-lightbox-trace hidden>Trace this line ↑</a></div>
+    <div class="study-lightbox-panel">
+      <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close study details">×</button>
+      <p class="eyebrow" data-lightbox-number></p>
+      <h2 id="lightbox-title" data-lightbox-title></h2>
+      <div class="lightbox-art" data-lightbox-art></div>
+      <p class="lightbox-poem" data-lightbox-poem></p>
+    </div>
   </div>
 </body>
 </html>
